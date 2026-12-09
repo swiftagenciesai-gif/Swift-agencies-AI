@@ -96,3 +96,9 @@ CREATE INDEX IF NOT EXISTS "leads_createdAt_idx" ON "leads" ("createdAt" DESC);
 
 ALTER TABLE "activity_log" ADD COLUMN IF NOT EXISTS "metadata" jsonb;
 CREATE INDEX IF NOT EXISTS "activity_log_createdAt_idx" ON "activity_log" ("createdAt" DESC);
+
+-- One-time cleanup of deploy-check test data (only matches claude-test-*@example.com).
+DELETE FROM "orders" WHERE "companyId" IN (SELECT "id" FROM "company" WHERE "contactEmail" LIKE 'claude-test-%@example.com');
+DELETE FROM "company" WHERE "contactEmail" LIKE 'claude-test-%@example.com';
+DELETE FROM "leads" WHERE "email" LIKE 'claude-test-%@example.com';
+DELETE FROM "user" WHERE "email" LIKE 'claude-test-%@example.com';

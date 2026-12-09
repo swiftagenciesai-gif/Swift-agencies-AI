@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth"
+import { APIError } from "better-auth/api"
 import { createHmac } from "node:crypto"
 import { pool } from "@/lib/db"
 import { logActivity } from "@/lib/activity"
@@ -62,6 +63,15 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        // Owner-only site: the very first account becomes the admin, and
+        // sign-ups are closed after that.
+        before: async (user) => {
+          const { rows } = await pool.query(`SELECT 1 FROM "user" WHERE "role" = 'admin' LIMIT 1`)
+          if (rows.length > 0) {
+            throw new APIError("FORBIDDEN", { message: "Sign-ups are closed." })
+          }
+          return { data: { ...user, role: "admin" } }
+        },
         after: async (user) => {
           await logActivity({ action: "user.signed_up", detail: `${user.email} created an account`, userId: user.id, metadata: { email: user.email } })
         },

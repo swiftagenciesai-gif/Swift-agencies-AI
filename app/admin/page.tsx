@@ -1,14 +1,15 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { adminCanBeClaimed, isAdmin } from "@/lib/admin"
+import { isAdmin } from "@/lib/admin"
+import { SignOutButton } from "./sign-out-button"
 import { PLANS } from "@/lib/pricing"
 import { getSessionUser } from "@/lib/session"
 import { LEAD_STATUSES, ORDER_STATUSES, PAYMENT_STATUSES } from "@/lib/statuses"
-import { claimAdmin, deleteRecord, updateLead, updateOrder } from "./actions"
+import { deleteRecord, updateLead, updateOrder } from "./actions"
 import { capabilitiesOf, getActivity, getLeads, getOrders, getUsers } from "./data"
 
 export const dynamic = "force-dynamic"
-export const metadata = { title: "Admin · Swift Agencies", robots: { index: false } }
+export const metadata = { title: "Admin · Swift Agencies", robots: { index: false, follow: false } }
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`
 // Defaults to Pacific time; override with ADMIN_TIMEZONE, e.g. "America/New_York".
@@ -28,23 +29,12 @@ export default async function AdminPage() {
   if (!user) redirect("/sign-in")
 
   if (!isAdmin(user)) {
-    const claimable = await adminCanBeClaimed().catch(() => false)
     return (
       <main className="mx-auto max-w-xl px-4 py-20">
         <div className={card}>
-          <h1 className="display-font text-4xl text-[#1d1915]">Admin</h1>
-          {claimable ? (
-            <>
-              <p className="mt-3 text-sm text-[#5d4c42]">
-                Nobody has admin access yet. Signed in as <b>{user.email}</b>. Claim it now to see every order, message and payment. Only the first person can do this.
-              </p>
-              <form action={claimAdmin} className="mt-5">
-                <button className="rounded-full bg-[#1d1915] px-5 py-2 text-sm text-[#f8f4ef]">Make me the admin</button>
-              </form>
-            </>
-          ) : (
-            <p className="mt-3 text-sm text-[#5d4c42]">This area is only for the Swift Agencies team. <Link href="/account" className="underline">Go to your account</Link>.</p>
-          )}
+          <h1 className="display-font text-4xl text-[#1d1915]">Private area</h1>
+          <p className="mt-3 text-sm text-[#5d4c42]">This page is only for the Swift Agencies owner.</p>
+          <div className="mt-5"><SignOutButton /></div>
         </div>
       </main>
     )
@@ -78,6 +68,7 @@ export default async function AdminPage() {
           <a href="/admin/export?type=orders" className="rounded-full border border-[#1d1915]/15 px-4 py-2 hover:bg-white">Export orders CSV</a>
           <a href="/admin/export?type=messages" className="rounded-full border border-[#1d1915]/15 px-4 py-2 hover:bg-white">Export messages CSV</a>
           <Link href="/" className="rounded-full border border-[#1d1915]/15 px-4 py-2 hover:bg-white">View site</Link>
+          <SignOutButton />
         </div>
       </div>
 

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { pool } from "@/lib/db"
 import { logActivity } from "@/lib/activity"
-import { adminCanBeClaimed, isAdmin } from "@/lib/admin"
+import { isAdmin } from "@/lib/admin"
 import { getSessionUser } from "@/lib/session"
 
 import { LEAD_STATUSES, ORDER_STATUSES, PAYMENT_STATUSES } from "@/lib/statuses"
@@ -12,15 +12,6 @@ async function requireAdmin() {
   const user = await getSessionUser()
   if (!isAdmin(user)) throw new Error("Not authorized")
   return user!
-}
-
-export async function claimAdmin() {
-  const user = await getSessionUser()
-  if (!user) throw new Error("Sign in first")
-  if (!(await adminCanBeClaimed())) throw new Error("Admin access has already been claimed")
-  await pool.query(`UPDATE "user" SET "role" = 'admin', "updatedAt" = now() WHERE "id" = $1`, [user.id])
-  await logActivity({ action: "admin.claimed", detail: `${user.email} became the admin`, userId: user.id })
-  revalidatePath("/admin")
 }
 
 export async function updateOrder(formData: FormData) {

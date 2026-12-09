@@ -17,7 +17,7 @@ export function SignOutButton() {
         router.push("/")
         router.refresh()
       }}
-      className="rounded-full border border-[#1d1915]/15 px-4 py-2 text-sm text-[#1d1915] transition hover:bg-[#1d1915] hover:text-[#f8f4ef] disabled:opacity-50"
+      className="rounded-full border border-[#1d1915]/15 px-4 py-2 text-sm text-[#1d1915] transition hover:bg-white disabled:opacity-50"
     >
       {pending ? "Signing out..." : "Sign out"}
     </button>

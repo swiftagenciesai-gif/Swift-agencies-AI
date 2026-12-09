@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth"
 import { createHmac } from "node:crypto"
 import { pool } from "@/lib/db"
+import { logActivity } from "@/lib/activity"
 
 // Prefer BETTER_AUTH_SECRET. If it isn't set, derive a stable server-only
 // secret from the database URL (which contains the DB password), so sign-in
@@ -58,6 +59,22 @@ export const auth = betterAuth({
         ]
       : []),
   ],
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await logActivity({ action: "user.signed_up", detail: `${user.email} created an account`, userId: user.id, metadata: { email: user.email } })
+        },
+      },
+    },
+    session: {
+      create: {
+        after: async (session) => {
+          await logActivity({ action: "user.signed_in", userId: session.userId, metadata: { ipAddress: session.ipAddress ?? null } })
+        },
+      },
+    },
+  },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // 1 day

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { pool } from "@/lib/db"
 import { PLANS } from "@/lib/pricing"
 import { getSessionUser } from "@/lib/session"
+import { isAdmin } from "@/lib/admin"
 import { SignOutButton } from "./sign-out-button"
 
 export const dynamic = "force-dynamic"
@@ -66,7 +67,10 @@ export default async function AccountPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to main menu
         </Link>
-        <SignOutButton />
+        <div className="flex items-center gap-2">
+          {isAdmin(user) && <Link href="/admin" className="rounded-full bg-[#1d1915] px-4 py-2 text-sm text-[#f8f4ef]">Admin dashboard</Link>}
+          <SignOutButton />
+        </div>
       </div>
 
       <section className="mt-10 rounded-[2rem] border border-[#1d1915]/10 bg-[#fffdfb] p-6 shadow-[0_20px_60px_rgba(31,22,18,0.04)] sm:p-8">

@@ -9,6 +9,16 @@ import { CAPABILITIES, PLANS, TIER_ORDER } from "@/lib/pricing"
 
 const NEEDS = CAPABILITIES
 
+function utmParams() {
+  const params = new URLSearchParams(window.location.search)
+  const utm: Record<string, string> = {}
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]) {
+    const value = params.get(key)
+    if (value) utm[key] = value.slice(0, 200)
+  }
+  return Object.keys(utm).length ? utm : undefined
+}
+
 export default function ConfigurePage() {
   const [planId, setPlanId] = useState(PLANS[0].id)
   const [needs, setNeeds] = useState<string[]>([])
@@ -58,7 +68,7 @@ export default function ConfigurePage() {
       const response = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ companyName, contactEmail, website: normalizedWebsite, tier: effectivePlan.id, estimatePrice: setupTotal, needs }),
+        body: JSON.stringify({ companyName, contactEmail, website: normalizedWebsite, tier: effectivePlan.id, estimatePrice: setupTotal, needs, referrer: document.referrer || undefined, utm: utmParams() }),
       })
       if (!response.ok) {
         const data = (await response.json().catch(() => null)) as { error?: string } | null

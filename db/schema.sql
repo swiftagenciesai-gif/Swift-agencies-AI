@@ -74,3 +74,25 @@ CREATE TABLE IF NOT EXISTS "settings" (
   "value" jsonb NOT NULL,
   "updatedAt" timestamp NOT NULL DEFAULT now()
 );
+
+-- Tracking columns (added later; safe to re-run) ---------------------------
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "requestedPlan" text;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "items" jsonb;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "clientEstimate" integer;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "currency" text NOT NULL DEFAULT 'USD';
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "paidAmount" integer NOT NULL DEFAULT 0;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "paidAt" timestamp;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "ipAddress" text;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "userAgent" text;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "referrer" text;
+ALTER TABLE "orders" ADD COLUMN IF NOT EXISTS "utm" jsonb;
+CREATE INDEX IF NOT EXISTS "orders_createdAt_idx" ON "orders" ("createdAt" DESC);
+
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "userId" text;
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "ipAddress" text;
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "userAgent" text;
+ALTER TABLE "leads" ADD COLUMN IF NOT EXISTS "referrer" text;
+CREATE INDEX IF NOT EXISTS "leads_createdAt_idx" ON "leads" ("createdAt" DESC);
+
+ALTER TABLE "activity_log" ADD COLUMN IF NOT EXISTS "metadata" jsonb;
+CREATE INDEX IF NOT EXISTS "activity_log_createdAt_idx" ON "activity_log" ("createdAt" DESC);

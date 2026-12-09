@@ -1,8 +1,22 @@
 import { betterAuth } from "better-auth"
+import { createHmac } from "node:crypto"
 import { pool } from "@/lib/db"
+
+// Prefer BETTER_AUTH_SECRET. If it isn't set, derive a stable server-only
+// secret from the database URL (which contains the DB password), so sign-in
+// works without extra setup. Setting BETTER_AUTH_SECRET later will sign
+// everyone out once, which is harmless.
+function resolveSecret(): string | undefined {
+  const explicit = process.env.BETTER_AUTH_SECRET?.trim() || process.env.AUTH_SECRET?.trim()
+  if (explicit) return explicit
+  const dbUrl = process.env.DATABASE_URL ?? process.env.POSTGRES_URL
+  if (!dbUrl) return undefined
+  return createHmac("sha256", dbUrl).update("swift-agencies/better-auth-secret/v1").digest("base64")
+}
 
 export const auth = betterAuth({
   database: pool,
+  secret: resolveSecret(),
   baseURL:
     process.env.BETTER_AUTH_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL

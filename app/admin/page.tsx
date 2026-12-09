@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic"
 export const metadata = { title: "Admin · Swift Agencies", robots: { index: false } }
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`
-// Defaults to UTC+4 (matches the owner's phone); override with ADMIN_TIMEZONE, e.g. "America/New_York".
-const TZ = process.env.ADMIN_TIMEZONE || "Etc/GMT-4"
+// Defaults to Pacific time; override with ADMIN_TIMEZONE, e.g. "America/New_York".
+const TZ = process.env.ADMIN_TIMEZONE || "America/Los_Angeles"
 const when = (d: Date | null) =>
   d ? new Date(d).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: TZ }) : "—"
 const nice = (s: string) => s.replace(/_/g, " ")
@@ -204,7 +204,7 @@ export default async function AdminPage() {
           </ul>
         </section>
       </div>
-      <p className="mt-8 text-xs text-[#5d4c42]">Times shown in {TZ === "Etc/GMT-4" ? "UTC+4" : TZ}. All data is stored in your Neon Postgres database.</p>
+      <p className="mt-8 text-xs text-[#5d4c42]">Times shown in {TZ === "America/Los_Angeles" ? "Pacific time" : TZ}. All data is stored in your Neon Postgres database.</p>
     </main>
   )
 }
